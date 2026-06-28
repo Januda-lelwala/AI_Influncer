@@ -10,10 +10,13 @@ Production-oriented backend scaffold for creating AI influencer agents, generati
 - Agent orchestration: LangGraph-style workflows
 - Storage: S3-compatible object storage such as AWS S3, Cloudflare R2, or Supabase Storage
 - Integrations: Meta Instagram Graph API
+- Optional publishing adapter: Buffer GraphQL API for posting to connected Instagram channels
 
 ## Layout
 
 See [docs/architecture.md](docs/architecture.md) for the full backend architecture, database schema, REST endpoints, worker jobs, and publishing flow.
+
+See [docs/buffer-instagram-walkthrough.md](docs/buffer-instagram-walkthrough.md) for the Buffer-based workflow to draft, queue, schedule, or post to Instagram through Buffer's API.
 
 ## Local Services
 

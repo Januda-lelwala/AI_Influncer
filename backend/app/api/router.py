@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app import agents, audit, auth, media, posts, scheduler, users
+from app.integrations.buffer import router as buffer_router
 from app.integrations.instagram import router as instagram_router
 
 api_router = APIRouter()
@@ -15,4 +16,9 @@ api_router.include_router(
     instagram_router.router,
     prefix="/integrations/instagram",
     tags=["instagram"],
+)
+api_router.include_router(
+    buffer_router.router,
+    prefix="/integrations/buffer",
+    tags=["buffer"],
 )

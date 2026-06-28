@@ -23,6 +23,7 @@ backend/app
   scheduler/                   due-post discovery and scheduler API
   workers/                     Celery application and background jobs
   integrations/instagram/      OAuth, Graph API client, publisher
+  integrations/buffer/         Buffer GraphQL API client and Instagram publishing adapter
   llm/                         provider clients, prompts, safety, workflows
   storage/                     S3-compatible object storage clients
   audit/                       append-only audit log queries and writers
@@ -77,6 +78,14 @@ Instagram integration:
 - `GET /api/v1/integrations/instagram/accounts`
 - `DELETE /api/v1/integrations/instagram/accounts/{account_id}`
 
+Buffer integration:
+
+- `GET /api/v1/integrations/buffer/account`
+- `GET /api/v1/integrations/buffer/channels?organization_id=...`
+- `GET /api/v1/integrations/buffer/instagram-channels?organization_id=...`
+- `POST /api/v1/integrations/buffer/posts`
+- `POST /api/v1/integrations/buffer/ideas`
+
 Posts:
 
 - `POST /api/v1/posts/generate` queues draft generation.
@@ -99,6 +108,7 @@ Media, scheduler, audit:
 - `content.generate_post_draft(post_id)`: run the LLM workflow, generate image, upload media, persist draft.
 - `scheduler.enqueue_due_posts()`: find due scheduled posts and enqueue publishing jobs.
 - `publishing.publish_instagram_post(post_id)`: publish approved content through Instagram Graph API.
+- `publishing.publish_buffer_instagram_post(...)`: create an Instagram post through a connected Buffer channel.
 - `analytics.fetch_instagram_metrics(post_id)`: refresh metrics for published Instagram media.
 
 ## Agent Workflow
@@ -125,6 +135,19 @@ Media, scheduler, audit:
 9. On failure, worker records the error, increments retry metadata, and sets status to `failed` when retries are exhausted.
 
 HTTP handlers never expose Instagram tokens to the frontend and never perform publishing inline.
+
+## Buffer Publishing Flow
+
+For personal automation, Buffer can be used as the publishing adapter:
+
+1. User connects Instagram inside Buffer.
+2. Backend stores `BUFFER_API_KEY` only in server-side environment variables.
+3. Backend calls Buffer GraphQL to list organizations and Instagram channels.
+4. Backend creates a draft, queue item, scheduled post, or share-now post with `createPost`.
+5. Generated media URLs must be public, direct, stable HTTPS URLs.
+6. Buffer publishes to Instagram using its connected channel.
+
+Use Buffer OAuth with PKCE and encrypted access-token storage before turning this into a multi-user SaaS.
 
 ## Security Requirements
 
